@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>四人版 MV · 看全片</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#192127,#0b1118 72%);color:#f7efdf;font:15px/1.6 'Microsoft YaHei UI',sans-serif;min-height:100vh}
+main{max-width:1520px;margin:auto;width:93%;padding:28px 0}header,.strip,footer,.descr{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-bottom:22px;border-bottom:1px solid #465055}h1{font:normal 31px/1.15 'SimSun',serif;margin:0}small{display:block;font:13px/1.3 Consolas,monospace;letter-spacing:2px;color:#e4b995;margin-bottom:10px}
+a{color:#a5d4d0;text-decoration:none}a:hover{text-decoration:underline}#stage{display:grid;grid-template-columns:minmax(0,1fr) 246px;gap:25px;align-items:start;margin-top:24px}video{display:block;width:100%;aspect-ratio:16/9;background:#0b1014;border-radius:6px;max-height:72vh}
+button{background:none;color:inherit;font:inherit;border:none;cursor:pointer;border-radius:5px}button:hover{background:#24333e}.strip{padding:14px 0;border-bottom:1px solid #364249}.strip button{padding:5px 12px;border:1px solid #435158}#clock{font:16px Consolas;color:#b6d6d6}.descr{margin-top:12px;font-size:14px;color:#a2b4b9}#shot{font-size:18px;color:#f5e4c6}#chapters{display:grid;gap:6px}#chapters button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 8px}#chapters img{width:91px;aspect-ratio:16/9;border-radius:3px;object-fit:cover}#chapters button.on{background:#273942;color:#f7c998}#chapters span{font-size:14px;line-height:1.3}time{display:block;font:13px Consolas;color:#93b2bb;margin-top:6px}footer{font-size:14px;color:#a1b1b7;border-top:1px solid #344048;padding:18px 0;margin-top:24px}footer a{margin-right:15px}#chapters button:last-child img{object-position:60% center}
+@media(max-width:1050px){#stage{grid-template-columns:1fr;gap:16px}#chapters{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}@media(max-width:600px){main{width:94%;padding-top:16px}header a{font-size:13px}h1{font-size:26px}#chapters{grid-template-columns:1fr 1fr}#chapters button{padding:6px 2px;gap:7px}#chapters img{width:38%}#chapters span{font-size:12px}.strip{gap:6px}.strip button{padding:5px}#clock{font-size:13px}.descr{font-size:12px}}
+</style></head>
+<body><main>
+<header><div><small>RACHEL　 MONICA　 CHANDLER　 JOEY</small><h1>四人版 MV</h1></div><a href="Fountain_50s.mp4">直接打开影片 ↗</a></header>
+<div id="stage"><div><video id="film" controls playsinline preload="metadata" poster="stills/0455.png" src="Fountain_50s.mp4"></video>
+<div class="strip"><span id="clock">00:00.00 / 00:50</span><div><button id="back">上张画</button> <button id="play">播放</button> <button id="next">下张画</button> <button id="speed">半速</button></div></div>
+<div class="descr"><span id="shot">喷泉亮灯</span><span id="frame"></span></div></div>
+<nav id="chapters" aria-label="跳至片段"></nav></div>
+<footer><div><a href="Fountain_50s.blend">动画工程</a><a href="Credits.blend">字幕工程</a><a href="README.md">制作说明</a></div><span>1280 × 720　 /　 30 fps　 /　 00:50</span></footer></main>
+<script>
+const $=x=>document.getElementById(x),v=$('film')
+const shots=[[1,'喷泉亮灯',93],[122,'沙发换位',295],[421,'四人合照',455],[481,'彩伞入场',495],[611,'双人舞',715],[862,'假打拳',875],[973,'牵手转圈',1019],[1105,'Rachel 回眸',1125],[1311,'池边小鸭',1359],[1379,'Monica 转身',1463]]
+const pad=n=>String(n).padStart(2,'0')
+function display(){
+ let f=Math.min(1500,1+Math.floor(v.currentTime*30+.003))
+ const i=shots.findLastIndex(a=>f>=a[0])
+ $('clock').textContent='00:'+pad(Math.floor(v.currentTime))+'.'+pad(Math.floor(v.currentTime*100)%100)+' / 00:50'
+ $('shot').textContent=shots[i][1];$('frame').textContent='对应 Blender 第 '+(f-(f+1)%2)+' 帧'
+ ;[...$('chapters').children].forEach((el,n)=>el.classList.toggle('on',i===n))
+}
+shots.forEach(([f,title,im])=>{
+ let b=document.createElement('button')
+ b.innerHTML='<img alt="" src="stills/'+String(im).padStart(4,'0')+'.png"><span>'+title+'<time>00:'+pad(Math.floor((f-1)/30))+'</time></span>'
+ b.onclick=()=>{v.currentTime=Math.ceil((f-1)/2)/15+.004;v.play()}
+ $('chapters').append(b)
+})
+function step(dir){v.pause();v.currentTime=Math.max(0,Math.min(749,Math.floor(v.currentTime*15+.00001)+dir)) /15+.003}
+$('play').onclick=()=>v.paused?v.play():v.pause()
+$('speed').onclick=()=>{v.playbackRate=v.playbackRate===1?.5:1;$('speed').textContent=v.playbackRate===1?'半速':'原速'}
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+v.onpause=()=>{$('play').textContent='播放';display()};v.onseeked=display
+v.onplay=()=>{$('play').textContent='暂停';function tick(){display();if(!v.paused)requestAnimationFrame(tick)}tick()}
+display()
+</script></body></html>
+
+
